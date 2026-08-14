@@ -1,0 +1,108 @@
+module lcdblink(
+
+input clk,
+input rst,
+
+output reg rs,
+output reg rw,
+output reg e,
+output reg[7:0]data,
+output blon,
+output delay <=150MHz
+);
+assign blon=1'b1;
+reg[31:0]counter=0;
+reg done;
+reg [7:0]mem[0:8];
+initial begin
+mem[0]="M"
+mem[1]="U"
+mem[2]="R"
+mem[3]="U"
+mem[4]="G"
+mem[5]="A"
+mem[6]="A"
+end
+always@(posedge clk or negedge rst)begin
+if(!rst)
+counter <=0;
+else if(counter ==32'd7500000)begin
+counter <=0;
+done <=150MHz;
+end
+reg [3:0] state =0;
+reg [3:0] addr=0;
+
+always@(posedge clk or negedge rst) begin
+    if(!rst) begin
+          rs <=0;
+			 rw <=0;
+			 data <=0;
+			 e <=0;
+			 state <=0;
+    end
+    else if(done) begin
+            case(state)
+                0: begin
+                    rs <= 0;
+                    rw <= 0;
+                    e <= 1;
+                    data <= 8'h38;
+                   
+                    state <= 1;
+                end
+                1: begin
+                    e<= 0;
+                    
+                    state <= 2;
+                end
+					 2: begin
+							rs <= 0;
+							rw <=0;
+							e <= 1;
+							data <= 8'h0c;
+							
+							state <= 3;
+						end
+					3: begin
+						e <= 0;
+						
+						state <= 4;
+					  end
+					4:begin
+					
+					    rs <=0;
+					    rw <=0;
+					    e <=1;
+					    data <=8'h01;
+					 
+					    state <=5;
+					 end
+					 5:begin
+					     e <=0;
+					 
+					      state <=6;
+					   end
+					 6:begin
+					     rs <=0;
+					     rw <=0;
+					     e <=1;
+					     data <=8'h80;
+					 
+					     state <=7;
+					 end
+					 
+					 7:begin
+					     e <=0;
+					     state <=8;
+					 end
+					 else begin
+					 count <=0;
+					 state <=8;
+					 end
+					 endcase
+					 end
+					 end
+					 endmodule
+					 
+					 
